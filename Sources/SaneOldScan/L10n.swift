@@ -62,6 +62,7 @@ enum L10n {
         "Preview…": "Предпросмотр…",
         "Scanning…": "Сканирование…",
         "Scanning area…": "Сканирование области…",
+        "Scan area": "Сканировать область",
         "Cancellation…": "Отмена…",
         "Preview ready": "Предпросмотр готов",
         "Page %d scanned — scan the next one or save the PDF":
@@ -102,7 +103,7 @@ enum L10n {
         "Discard": "Сбросить",
         "Reset area": "Сбросить область",
         "Show in Finder": "Показать в Finder",
-        "Put a document on the glass and press Preview.\nYou can select an area with the mouse on the preview.":
-            "Положите документ на стекло и нажмите «Предпросмотр».\nНа превью можно выделить область мышью.",
+        "Put a document on the glass and press Preview.\nTo scan just a fragment, select it with the mouse and press Scan Area.":
+            "Положите документ на стекло и нажмите «Предпросмотр».\nЧтобы отсканировать фрагмент — выделите его мышью и нажмите «Сканировать область».",
     ]
 }

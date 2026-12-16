@@ -14,7 +14,7 @@ enum PdfBuilder {
         guard !pages.isEmpty else { throw SaneError.emptyPdf }
 
         let auxiliaryInfo: [CFString: Any] = [
-            kCGPDFContextCreator: "SaneScan",
+            kCGPDFContextCreator: "SaneOldScan",
             kCGPDFContextTitle: url.deletingPathExtension().lastPathComponent
         ]
 

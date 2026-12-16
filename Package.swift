@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "SaneScan",
+    name: "SaneOldScan",
     platforms: [
         .macOS(.v14)
     ],
@@ -18,7 +18,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "SaneScan",
+            name: "SaneOldScan",
             dependencies: ["CSane"]
         )
     ]

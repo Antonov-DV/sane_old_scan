@@ -1,4 +1,4 @@
-# SaneScan
+# SaneOldScan
 
 [English](README.md) | [Русский](README.ru.md)
 
@@ -37,10 +37,10 @@ macOS не поддерживает нативно. Работает повер�
 ## Сборка и установка
 
 ```bash
-./scripts/make_app.sh --install   # соберёт build/SaneScan.app и поставит в /Applications
+./scripts/make_app.sh --install   # соберёт build/SaneOldScan.app и поставит в /Applications
 ```
 
-Запуск: `open /Applications/SaneScan.app` или из Launchpad/Spotlight.
+Запуск: `open /Applications/SaneOldScan.app` или из Launchpad/Spotlight.
 
 ## Использование
 
@@ -106,7 +106,7 @@ chmod 444 /opt/homebrew/lib/sane/libsane-genesys.1.so
 
 - При первом подключении сканера macOS может показать запрос на разрешение
   USB-аксессуара — подтвердите его.
-- Не открывайте сканер одновременно в двух приложениях (scanimage/xsane/SaneScan):
+- Не открывайте сканер одновременно в двух приложениях (scanimage/xsane/SaneOldScan):
   устройство вернёт «Сканер занят».
 - Разрешения выше паспортного оптического у ряда моделей интерполированные
   (медленно и без прироста качества) — для документов обычно достаточно
@@ -119,10 +119,10 @@ chmod 444 /opt/homebrew/lib/sane/libsane-genesys.1.so
 
 ```
 Sources/CSane/            — C-обёртка над sane.h (линковка с /opt/homebrew/lib/libsane.1)
-Sources/SaneScan/Sane/    — SaneSession (init/поиск/открытие), SaneDevice (опции,
+Sources/SaneOldScan/Sane/    — SaneSession (init/поиск/открытие), SaneDevice (опции,
                             скан с прогрессом/отменой, геометрия, сборка CGImage)
-Sources/SaneScan/Image/   — AutoWhiteBalance, ImageEncoder (PNG/JPEG), PdfBuilder
-Sources/SaneScan/         — ScanViewModel (состояние, настройки, выбор устройства),
+Sources/SaneOldScan/Image/   — AutoWhiteBalance, ImageEncoder (PNG/JPEG), PdfBuilder
+Sources/SaneOldScan/         — ScanViewModel (состояние, настройки, выбор устройства),
                             Views/ContentView (интерфейс + SelectablePreview)
 scripts/make_app.sh       — сборка .app бандла (release, ad-hoc codesign, --install)
 ```

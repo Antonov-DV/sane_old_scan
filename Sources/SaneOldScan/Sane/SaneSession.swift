@@ -25,7 +25,7 @@ struct SaneDeviceInfo: Identifiable, Hashable {
 final class SaneSession {
     static let shared = SaneSession()
 
-    private let queue = DispatchQueue(label: "ru.local.sanescan.sane")
+    private let queue = DispatchQueue(label: "ru.local.saneoldscan.sane")
     private var initialized = false
 
     private init() {}

@@ -11,13 +11,13 @@ struct ErrorBox: Identifiable {
 
 /// Ключи настроек + однократный перенос значений со старых ключей LideScan.
 private enum Defaults {
-    static let resolution = "sanescan.resolution"
-    static let mode = "sanescan.mode"
-    static let format = "sanescan.format"
-    static let folder = "sanescan.folder"
-    static let awb = "sanescan.awb"
-    static let stripProfile = "sanescan.stripProfile"
-    static let device = "sanescan.device"
+    static let resolution = "saneoldscan.resolution"
+    static let mode = "saneoldscan.mode"
+    static let format = "saneoldscan.format"
+    static let folder = "saneoldscan.folder"
+    static let awb = "saneoldscan.awb"
+    static let stripProfile = "saneoldscan.stripProfile"
+    static let device = "saneoldscan.device"
 }
 
 /// Главное состояние приложения. Все изменения @Published-свойств
@@ -45,8 +45,8 @@ final class ScanViewModel: ObservableObject {
     @Published var resolution: Int = 300 {
         didSet { UserDefaults.standard.set(resolution, forKey: Defaults.resolution) }
     }
-    @Published var modes: [SaneScanMode] = []
-    @Published var mode: SaneScanMode = .color {
+    @Published var modes: [SaneOldScanMode] = []
+    @Published var mode: SaneOldScanMode = .color {
         didSet { UserDefaults.standard.set(mode.rawValue, forKey: Defaults.mode) }
     }
     @Published var format: ImageFormat = .png {
@@ -108,7 +108,7 @@ final class ScanViewModel: ObservableObject {
             resolution = savedResolution
         }
         if let modeRaw = defaults.string(forKey: Defaults.mode),
-           let savedMode = SaneScanMode(rawValue: modeRaw) {
+           let savedMode = SaneOldScanMode(rawValue: modeRaw) {
             mode = savedMode
         }
         if defaults.object(forKey: Defaults.awb) != nil {
@@ -135,27 +135,28 @@ final class ScanViewModel: ObservableObject {
         return pictures.appendingPathComponent("Scans")
     }
 
-    /// Значения из эпохи LideScan переезжают на новые ключи один раз.
-    /// Старые ключи лежат в ДРУГОМ домене (ru.local.lidescan), поэтому
-    /// читаем его явно через suiteName.
+    /// Настройки прошлых эпох (LideScan → SaneScan → SaneOldScan)
+    /// переезжают на новые ключи один раз. Старые домены читаем явно
+    /// через suiteName — новый бандл их сам по себе не видит.
     private static func migrateOldDefaults() {
         let defaults = UserDefaults.standard
-        guard let old = UserDefaults(suiteName: "ru.local.lidescan") else { return }
-        let pairs = [
-            ("lide.resolution", Defaults.resolution),
-            ("lide.mode", Defaults.mode),
-            ("lide.format", Defaults.format),
-            ("lide.folder", Defaults.folder),
-            ("lide.awb", Defaults.awb),
-            ("lide.stripProfile", Defaults.stripProfile),
+        let suffixes = ["resolution", "mode", "format", "folder", "awb", "stripProfile"]
+        let oldDomains = [
+            ("ru.local.lidescan", "lide."),
+            ("ru.local.sanescan", "sanescan."),
         ]
-        for (oldKey, newKey) in pairs where defaults.object(forKey: newKey) == nil {
-            guard var value = old.object(forKey: oldKey) else { continue }
-            // Старые rawValue были с большой буквы ("Color"), новые — строчные.
-            if oldKey == "lide.mode", let text = value as? String {
-                value = text.lowercased()
+        for (domain, prefix) in oldDomains {
+            guard let old = UserDefaults(suiteName: domain) else { continue }
+            for suffix in suffixes {
+                let newKey = "saneoldscan." + suffix
+                guard defaults.object(forKey: newKey) == nil,
+                      var value = old.object(forKey: prefix + suffix) else { continue }
+                // Старые rawValue режимов были с большой буквы ("Color").
+                if suffix == "mode", let text = value as? String {
+                    value = text.lowercased()
+                }
+                defaults.set(value, forKey: newKey)
             }
-            defaults.set(value, forKey: newKey)
         }
     }
 
@@ -293,8 +294,8 @@ final class ScanViewModel: ObservableObject {
                     : (availableResolutions.first ?? 300)
             }
 
-            let availableModes = options.modeNames.compactMap { SaneScanMode.fromBackendName($0) }
-            var seen = Set<SaneScanMode>()
+            let availableModes = options.modeNames.compactMap { SaneOldScanMode.fromBackendName($0) }
+            var seen = Set<SaneOldScanMode>()
             let uniqueModes = availableModes.filter { seen.insert($0).inserted }
             self.modes = uniqueModes.isEmpty ? [.color] : uniqueModes
             if !self.modes.contains(self.mode), let first = self.modes.first {
@@ -339,16 +340,24 @@ final class ScanViewModel: ObservableObject {
 
     func preview() {
         guard scannerReady, !isBusy, !isSearching else { return }
-        startJob(preview: true)
+        startJob(preview: true, crop: nil)
     }
 
+    /// Скан всего листа.
     func scan() {
         guard scannerReady, !isBusy, !isSearching else { return }
-        startJob(preview: false)
+        startJob(preview: false, crop: nil)
+    }
+
+    /// Скан области, выделенной на превью.
+    func scanArea() {
+        guard scannerReady, !isBusy, !isSearching else { return }
+        guard let selection = selectionRect, let crop = cropMM(from: selection) else { return }
+        startJob(preview: false, crop: crop)
     }
 
     /// Оценка размера кадра по максимальной области сканера.
-    private func estimatedScanBytes(dpi: Int, mode: SaneScanMode) -> Int {
+    private func estimatedScanBytes(dpi: Int, mode: SaneOldScanMode) -> Int {
         let widthInches = maxScanWidthMM / 25.4
         let heightInches = maxScanHeightMM / 25.4
         let widthPixels = Int((widthInches * Double(dpi)).rounded())
@@ -357,14 +366,14 @@ final class ScanViewModel: ObservableObject {
         return widthPixels * heightPixels * bytesPerPixel
     }
 
-    private func startJob(preview: Bool) {
+    private func startJob(preview: Bool, crop explicitCrop: CropRectMM?) {
         guard let device else { return }
         let resolutionValue = preview ? (resolutions.min() ?? resolution) : resolution
         let modeValue = mode
         let formatValue = format
         let saveFolderValue = saveFolder
-        // Превью — всегда полный лист; выделение применяется к скану.
-        let cropValue = preview ? nil : (selectionRect.flatMap { cropMM(from: $0) })
+        // Превью — всегда полный лист, независимо от выделения.
+        let cropValue = preview ? nil : explicitCrop
         // Лимит памяти считается по фактической области: малые области
         // позволяют высокое разрешение.
         let areaFraction: Double

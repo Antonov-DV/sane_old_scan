@@ -168,7 +168,7 @@ final class SaneDevice {
     ///   - onProgress: прогресс [0..1], вызывается из фонового потока
     ///   - isCancelled: проверка отмены, вызывается между порциями данных
     func scan(resolution: Int,
-              mode: SaneScanMode,
+              mode: SaneOldScanMode,
               preview: Bool,
               crop: CropRectMM?,
               onProgress: @escaping (Double) -> Void,
@@ -489,7 +489,7 @@ final class SaneDevice {
         return info & SANE_INFO_INEXACT != 0
     }
 
-    private func setModeOption(_ mode: SaneScanMode) throws {
+    private func setModeOption(_ mode: SaneOldScanMode) throws {
         // Опция/режим необязательны: у устройства без «mode» сканируем
         // дефолтным режимом бэкенда.
         guard let index = findOption(named: "mode"), let optionDescriptor = descriptor(index),
@@ -503,7 +503,7 @@ final class SaneDevice {
             names.append(String(cString: item))
             i += 1
         }
-        guard let value = SaneScanMode.matchingBackendName(for: mode, in: names) else {
+        guard let value = SaneOldScanMode.matchingBackendName(for: mode, in: names) else {
             // У устройства нет такого режима — используем его дефолт.
             return
         }

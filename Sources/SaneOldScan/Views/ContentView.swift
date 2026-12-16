@@ -146,6 +146,16 @@ struct ContentView: View {
                         .buttonStyle(.borderedProminent)
                         .disabled(!viewModel.scannerReady || viewModel.isBusy)
                     }
+                    if viewModel.selectionRect != nil {
+                        Button {
+                            viewModel.scanArea()
+                        } label: {
+                            Label(L10n.t("Scan area"), systemImage: "crop")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .frame(maxWidth: .infinity)
+                        .disabled(!viewModel.scannerReady || viewModel.isBusy)
+                    }
                     if viewModel.isScanning {
                         Button(L10n.t("Cancel"), role: .destructive) {
                             viewModel.cancelScan()

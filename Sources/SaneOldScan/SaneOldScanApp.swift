@@ -1,12 +1,12 @@
 import SwiftUI
 
 @main
-struct SaneScanApp: App {
+struct SaneOldScanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var viewModel = ScanViewModel()
 
     var body: some Scene {
-        WindowGroup("SaneScan") {
+        WindowGroup("SaneOldScan") {
             ContentView()
                 .environmentObject(viewModel)
         }

@@ -1,4 +1,4 @@
-# SaneScan
+# SaneOldScan
 
 [English](README.md) | [Русский](README.ru.md)
 
@@ -32,16 +32,16 @@ the system language).
 - macOS 14+, Apple Silicon
 - Homebrew SANE: `brew install sane-backends` — USB scanners with the
   genesys, epson2/epsonds, pixma, avision, hpaio and other backends are
-  supported; what `scanimage -L` sees, SaneScan can scan
+  supported; what `scanimage -L` sees, SaneOldScan can scan
 - The scanner must be used by only one SANE client at a time
 
 ## Build and install
 
 ```bash
-./scripts/make_app.sh --install   # builds build/SaneScan.app and installs it to /Applications
+./scripts/make_app.sh --install   # builds build/SaneOldScan.app and installs it to /Applications
 ```
 
-Run: `open /Applications/SaneScan.app`, or launch from Launchpad/Spotlight.
+Run: `open /Applications/SaneOldScan.app`, or launch from Launchpad/Spotlight.
 
 ## Usage
 
@@ -101,14 +101,25 @@ bright pixels is aligned to the brightest channel, making paper
 neutral-white). For photos and color documents where natural colors matter
 more than paper whiteness, turn off the "Auto white balance" toggle.
 
+## Known limitations
+
+- When a scanner is connected for the first time, macOS may show a USB
+  accessory permission prompt — allow it.
+- Do not use the scanner from two applications at once
+  (scanimage/xsane/SaneOldScan): the device will report "busy".
+- Interpolated resolutions above a model's optical maximum are slow and add
+  no quality — 150–300 dpi is fine for documents.
+- Scan cancellation takes effect between data chunks: during warm-up/
+  calibration it applies as soon as data transfer starts.
+
 ## Project layout
 
 ```
 Sources/CSane/            — C shim over sane.h (links /opt/homebrew/lib/libsane.1)
-Sources/SaneScan/Sane/    — SaneSession (init/discovery/open), SaneDevice (options,
+Sources/SaneOldScan/Sane/    — SaneSession (init/discovery/open), SaneDevice (options,
                             scan with progress/cancel, geometry, CGImage assembly)
-Sources/SaneScan/Image/   — AutoWhiteBalance, ImageEncoder (PNG/JPEG), PdfBuilder
-Sources/SaneScan/         — ScanViewModel (state, settings, device selection),
+Sources/SaneOldScan/Image/   — AutoWhiteBalance, ImageEncoder (PNG/JPEG), PdfBuilder
+Sources/SaneOldScan/         — ScanViewModel (state, settings, device selection),
                             Views/ContentView (UI + SelectablePreview)
 scripts/make_app.sh       — .app bundle build (release, ad-hoc codesign, --install)
 ```
