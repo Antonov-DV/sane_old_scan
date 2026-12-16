@@ -43,6 +43,22 @@ the system language).
 
 Run: `open /Applications/SaneOldScan.app`, or launch from Launchpad/Spotlight.
 
+### Install with the .pkg installer
+
+Build an installer package (GUI wizard):
+
+```bash
+./scripts/make_pkg.sh   # produces build/SaneOldScan-1.0-arm64.pkg
+```
+
+Double-click the `.pkg` — the standard macOS installer (with the MIT license
+step) copies SaneOldScan into `/Applications`.
+
+Note: the package is ad-hoc signed. If it was downloaded from the internet,
+Gatekeeper may refuse to open it — right-click the `.pkg` → **Open**, or
+clear the quarantine flag:
+`xattr -d com.apple.quarantine SaneOldScan-1.0-arm64.pkg`
+
 ## Usage
 
 1. Connect a scanner over USB and open the app — the "Scanner" panel shows
