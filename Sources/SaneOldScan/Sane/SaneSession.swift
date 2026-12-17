@@ -30,12 +30,23 @@ final class SaneSession {
 
     private init() {}
 
+    /// Каталог конфигов SANE. В установленном приложении приоритет у
+    /// конфигов из бандла (вместе с ними едет пропатченный genesys);
+    /// при разработке (swift run без бандла) — Homebrew-путь.
+    static var configDir: String {
+        let bundled = Bundle.main.bundlePath + "/Contents/Resources/sane.d"
+        if FileManager.default.fileExists(atPath: bundled + "/dll.conf") {
+            return bundled
+        }
+        return "/opt/homebrew/etc/sane.d"
+    }
+
     /// Инициализация SANE. SANE_CONFIG_DIR выставляется до sane_init,
-    /// чтобы dll-бэкенд нашёл конфиги Homebrew-установки.
+    /// чтобы dll-бэкенд нашёл каталог конфигов.
     func initialize() throws {
         try queue.sync {
             guard !initialized else { return }
-            setenv("SANE_CONFIG_DIR", "/opt/homebrew/etc/sane.d", 1)
+            setenv("SANE_CONFIG_DIR", Self.configDir, 1)
             var version: SANE_Int = 0
             let status = sane_init(&version, nil)
             guard status == SANE_STATUS_GOOD else {

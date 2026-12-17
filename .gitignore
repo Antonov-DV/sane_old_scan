@@ -1,5 +1,6 @@
 .build/
 build/
+third_party/
 DerivedData/
 .DS_Store
 *.xcodeproj

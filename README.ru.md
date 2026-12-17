@@ -3,8 +3,9 @@
 [English](README.md) | [Русский](README.ru.md)
 
 Простое приложение для macOS (аналог «Windows Scan») для сканеров, которые
-macOS не поддерживает нативно. Работает поверх открытого стека SANE
-(Homebrew `sane-backends`): всё, что видно в `scanimage -L`, доступно и здесь.
+macOS не поддерживает нативно. Работает поверх открытого стека SANE: всё,
+что видно в `scanimage -L`, доступно и здесь. Установочный пакет несёт
+собственный SANE-рантайм — Homebrew и драйверы на целевой машине не нужны.
 
 Поддерживается: предпросмотр с выделением области мышью, разрешение и
 цветовой режим из возможностей устройства, прогресс и отмена, PNG/JPEG,
@@ -29,9 +30,12 @@ macOS не поддерживает нативно. Работает повер�
 ## Зависимости
 
 - macOS 14+, Apple Silicon
-- Homebrew SANE: `brew install sane-backends` — поддерживаются USB-сканеры
-  с бэкендами genesys, epson2/epsonds, pixma, avision, hpaio и другими; что
-  видно в `scanimage -L`, то и сканируется
+- **Конечным пользователям** больше ничего не нужно — `.pkg`-установщик
+  несёт собственный SANE-рантайм (с фиксами для LiDE 100). Поддерживаются
+  USB-сканеры с бэкендами genesys, epson2/epsonds, pixma, avision и другими;
+  что видно в `scanimage -L`, то и сканируется
+- **Для сборки из исходников** дополнительно: Homebrew SANE
+  (`brew install sane-backends`) — приложение линкуется с ним при сборке
 - Сканер должен быть единственным пользователем SANE в момент сканирования
 
 ## Сборка и установка
@@ -51,7 +55,8 @@ macOS не поддерживает нативно. Работает повер�
 ```
 
 Двойной клик по `.pkg` — стандартный установщик macOS (с шагом лицензии MIT)
-скопирует SaneOldScan в `/Applications`.
+скопирует SaneOldScan в `/Applications`. Пакет самодостаточен: внутри едет
+SANE-рантайм с фиксами Canon LiDE 100, Homebrew на целевой машине не нужен.
 
 Примечание: пакет подписан ad-hoc. Если он скачан из интернета, Gatekeeper
 может отказаться его открывать — правый клик по `.pkg` → **Открыть**, или
@@ -77,9 +82,9 @@ LiDE 100 со временем желтеет внутренняя белая к
 канал после калибровки усилен, и в цветных сканах появляются жёлтые полосы,
 «конфетти»-шум и сине-фиолетовый сдвиг фона.
 
-Установлен бэкенд, собранный с патчами
-[lide100-sane-fixes](https://github.com/mehdashti/lide100-sane-fixes)
-(копия: `~/Projects/lide100-sane-fixes`):
+Патчи из [lide100-sane-fixes](https://github.com/mehdashti/lide100-sane-fixes)
+применены в двух местах: в bundled-рантайме внутри `.pkg` (используется всеми)
+и в Homebrew-установке этой машины (для сборок из исходников). Состав патчей:
 
 - `0001` — последняя запись гамма-таблицы = 0xff (жёлтые полосы и шум);
 - `0002` — настройки светодиодов/гаммы как у драйвера Canon для Windows
@@ -141,8 +146,17 @@ Sources/SaneOldScan/Image/   — AutoWhiteBalance, ImageEncoder (PNG/JPEG), PdfB
 Sources/SaneOldScan/         — ScanViewModel (состояние, настройки, выбор устройства),
                             Views/ContentView (интерфейс + SelectablePreview)
 scripts/make_app.sh       — сборка .app бандла (release, ad-hoc codesign, --install)
+scripts/make_pkg.sh       — сборка автономного .pkg-установщика
+scripts/build_sane_runtime.sh — сборка bundled SANE-рантайма (патченный genesys)
 ```
 
-## Лицензия
+## В составе пакета
 
-[MIT](LICENSE)
+Сам SaneOldScan — [MIT](LICENSE). В `.pkg` встроен SANE-рантайм:
+
+- **sane-backends 1.4.0** (GPL-2.0-or-later) с патчами LiDE 100 из
+  [lide100-sane-fixes](https://github.com/mehdashti/lide100-sane-fixes);
+  исходники — upstream
+  [sane-backends](https://gitlab.com/sane-project/backends) плюс патчи;
+- **libusb-1.0** (LGPL-2.1), динамическая линковка —
+  [исходники](https://github.com/libusb/libusb).
