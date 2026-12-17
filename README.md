@@ -79,8 +79,6 @@ Run: `open /Applications/SaneOldScan.app`, or launch from Launchpad/Spotlight.
 ## Backend patch for Canon LiDE 100
 
 The stock genesys backend has a bug
-
-The stock genesys backend has a bug
 ([sane-backends#888](https://gitlab.com/sane-project/backends/-/issues/888)):
 `sanei_genesys_send_gamma_table()` writes 0 into the last gamma-table entry,
 so any channel that reaches full scale (255) comes out as 0. On the LiDE 100
@@ -88,37 +86,13 @@ the internal white calibration strip also yellows unevenly with age — the
 blue channel ends up boosted, producing yellow stripes, "confetti" noise and
 a blue-violet background shift in color scans.
 
-The patches from
-[lide100-sane-fixes](https://github.com/mehdashti/lide100-sane-fixes) are
-applied in two places: the bundled runtime inside the `.pkg` (used by
-everyone) and the Homebrew install on this machine (used by development
-builds). The patch set:
+The genesys backend shipped in the installer is built with the patches from
+[lide100-sane-fixes](https://github.com/mehdashti/lide100-sane-fixes):
 
 - `0001` — gamma table: last entry = 0xff (fixes yellow stripes and noise);
 - `0002` — LED/gamma settings matching the Canon Windows driver;
 - `0003` — per-pixel correction based on an aged strip profile;
 - `0004` — debug images as PNM (used to generate the profile).
-
-Files:
-
-- active backend: `/opt/homebrew/lib/sane/libsane-genesys.1.so` (build of 2026-12-15, patches 0001–0004)
-- original bottle version: `/opt/homebrew/lib/sane/libsane-genesys.1.so.orig`
-- patched builds: `~/Projects/lide100-sane-fixes/build/`
-- strip profile: `~/.sane/canon-lide-100-strip-profile.txt` (regenerate when
-  colors drift: put a clean white sheet on the glass and run
-  `LIDE100_SANE_PREFIX=/opt/homebrew python3 ~/Projects/lide100-sane-fixes/scripts/lide100-strip-profile.py`)
-
-**A `brew upgrade sane-backends` overwrites the patch** — restore it:
-
-```bash
-chmod u+w /opt/homebrew/lib/sane/libsane-genesys.1.so
-cp ~/Projects/lide100-sane-fixes/build/libsane-genesys.1.so /opt/homebrew/lib/sane/libsane-genesys.1.so
-chmod 444 /opt/homebrew/lib/sane/libsane-genesys.1.so
-```
-
-(Requires the new backend to be ABI-compatible; when upgrading to a new
-minor version of sane-backends, rebuilding with the patches from
-`~/Projects/lide100-sane-fixes` is the safer route.)
 
 ## Auto white balance
 
@@ -143,7 +117,7 @@ more than paper whiteness, turn off the "Auto white balance" toggle.
 ## Project layout
 
 ```
-Sources/CSane/            — C shim over sane.h (links /opt/homebrew/lib/libsane.1)
+Sources/CSane/            — C shim over sane.h (links the SANE library at build time)
 Sources/SaneOldScan/Sane/    — SaneSession (init/discovery/open), SaneDevice (options,
                             scan with progress/cancel, geometry, CGImage assembly)
 Sources/SaneOldScan/Image/   — AutoWhiteBalance, ImageEncoder (PNG/JPEG), PdfBuilder

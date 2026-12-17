@@ -72,7 +72,7 @@ SANE-рантайм с фиксами Canon LiDE 100, Homebrew на целево
    если нужен фрагмент; «Сканировать» — полное сканирование.
 3. Формат PDF: сканируйте страницы по одной, затем «Сохранить PDF».
 
-## Патч бэкенда для Canon LiDE 100 (опционально, на этой машине применён)
+## Патч бэкенда для Canon LiDE 100
 
 Штатный genesys-бэкенд содержит баг
 [sane-backends#888](https://gitlab.com/sane-project/backends/-/issues/888):
@@ -82,37 +82,14 @@ LiDE 100 со временем желтеет внутренняя белая к
 канал после калибровки усилен, и в цветных сканах появляются жёлтые полосы,
 «конфетти»-шум и сине-фиолетовый сдвиг фона.
 
-Патчи из [lide100-sane-fixes](https://github.com/mehdashti/lide100-sane-fixes)
-применены в двух местах: в bundled-рантайме внутри `.pkg` (используется всеми)
-и в Homebrew-установке этой машины (для сборок из исходников). Состав патчей:
+Genesys-бэкенд в составе установщика собран с патчами из
+[lide100-sane-fixes](https://github.com/mehdashti/lide100-sane-fixes):
 
 - `0001` — последняя запись гамма-таблицы = 0xff (жёлтые полосы и шум);
 - `0002` — настройки светодиодов/гаммы как у драйвера Canon для Windows
   (белый ярче, меньше шума);
 - `0003` — попиксельная коррекция по профилю состаренной полосы;
 - `0004` — отладочные образы в PNM (нужны для генерации профиля).
-
-Файлы:
-
-- активный бэкенд: `/opt/homebrew/lib/sane/libsane-genesys.1.so` (сборка 2026-12-15, патчи 0001–0004)
-- оригинал из бутылки: `/opt/homebrew/lib/sane/libsane-genesys.1.so.orig`
-- сборки патчей: `~/Projects/lide100-sane-fixes/build/` (`…1.so` — все патчи, `…1.so.0001-gamma-only` — только 0001)
-- профиль полосы: `~/.sane/canon-lide-100-strip-profile.txt` (сгенерирован по
-  белому листу; обновлять при заметном цветовом дрейфе: положить чистый белый
-  лист и запустить
-  `LIDE100_SANE_PREFIX=/opt/homebrew python3 ~/Projects/lide100-sane-fixes/scripts/lide100-strip-profile.py`)
-
-**После `brew upgrade sane-backends` патч затрётся** — восстановить:
-
-```bash
-chmod u+w /opt/homebrew/lib/sane/libsane-genesys.1.so
-cp ~/Projects/lide100-sane-fixes/build/libsane-genesys.1.so /opt/homebrew/lib/sane/libsane-genesys.1.so
-chmod 444 /opt/homebrew/lib/sane/libsane-genesys.1.so
-```
-
-(Требуется, чтобы новая версия бэкенда была ABI-совместима; при апгрейде на
-новую минорную версию sane-backends лучше пересобрать патчами из
-`~/Projects/lide100-sane-fixes`.)
 
 ## Автобаланс белого
 
@@ -139,7 +116,7 @@ chmod 444 /opt/homebrew/lib/sane/libsane-genesys.1.so
 ## Структура проекта
 
 ```
-Sources/CSane/            — C-обёртка над sane.h (линковка с /opt/homebrew/lib/libsane.1)
+Sources/CSane/            — C-обёртка над sane.h (линковка с libsane при сборке)
 Sources/SaneOldScan/Sane/    — SaneSession (init/поиск/открытие), SaneDevice (опции,
                             скан с прогрессом/отменой, геометрия, сборка CGImage)
 Sources/SaneOldScan/Image/   — AutoWhiteBalance, ImageEncoder (PNG/JPEG), PdfBuilder
