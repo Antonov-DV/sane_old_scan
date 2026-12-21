@@ -2,6 +2,14 @@
 
 [English](README.md) | [Русский](README.ru.md)
 
+## Скачать
+
+Готовый установщик — на странице
+[GitHub Releases](https://github.com/Antonov-DV/sane_old_scan/releases/latest)
+(`SaneOldScan-<версия>-arm64.pkg`): двойной клик — и всё, Homebrew и драйверы
+не нужны. Пакет подписан ad-hoc: если Gatekeeper не даёт открыть свежескачанный
+`.pkg`, правый клик → **Открыть** (один раз).
+
 Простое приложение для macOS (аналог «Windows Scan») для сканеров, которые
 macOS не поддерживает нативно. Работает поверх открытого стека SANE: всё,
 что видно в `scanimage -L`, доступно и здесь. Установочный пакет несёт
